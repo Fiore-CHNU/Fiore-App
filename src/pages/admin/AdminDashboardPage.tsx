@@ -1,12 +1,13 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { Bell, BellOff, ClipboardList, Flower2, Loader2, LogOut, RefreshCw, Shield, Store, User } from 'lucide-react';
+import { Bell, BellOff, ClipboardList, Flower2, Loader2, LogOut, Pencil, Plus, RefreshCw, Shield, Store, User } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import { ApiError, formatDateTime, formatSlot, formatUah } from '../../services/http';
 import { adminApi, type AdminOrderListItem, type AdminProduct } from '../../services/adminApi';
 import { ORDER_STATUS_LABELS, type OrderStatus } from '../../types/order';
 import { STAFF_ROLE_LABELS } from '../../types/auth';
 import { OrderCardDrawer } from './OrderCardDrawer';
+import { BouquetFormModal } from './BouquetFormModal';
 
 /** US-9.1: new paid orders appear within 30 seconds. */
 const POLL_INTERVAL_MS = 30_000;
@@ -254,6 +255,9 @@ const CatalogPanel: React.FC<{ token: string; onUnauthorized: () => void }> = ({
   const [pending, setPending] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [search, setSearch] = useState('');
+  const [refreshTick, setRefreshTick] = useState(0);
+  const [editingProduct, setEditingProduct] = useState<AdminProduct | null>(null);
+  const [isCreating, setIsCreating] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -268,7 +272,7 @@ const CatalogPanel: React.FC<{ token: string; onUnauthorized: () => void }> = ({
         .finally(() => { if (!cancelled) setLoading(false); });
     }, 250);
     return () => { cancelled = true; window.clearTimeout(timer); };
-  }, [token, search, onUnauthorized]);
+  }, [token, search, refreshTick, onUnauthorized]);
 
   const toggle = async (product: AdminProduct) => {
     setPending(product.id);
@@ -296,9 +300,19 @@ const CatalogPanel: React.FC<{ token: string; onUnauthorized: () => void }> = ({
           <h1 className="mb-1 font-serif text-2xl sm:text-3xl">Наявність букетів</h1>
           <p className="text-xs text-white/50">Перемикач «Немає в наявності» одразу ховає кнопку «Додати в кошик» на сайті; букет лишається у вітрині з міткою.</p>
         </div>
-        <input type="search" value={search} onChange={event => setSearch(event.target.value)} placeholder="Пошук за назвою або SKU"
-          aria-label="Пошук товарів"
-          className="w-full rounded-xl border border-[#522149] bg-[#1B0918] px-3 py-2 text-sm text-white outline-none focus:border-[#F5B2E2] sm:w-64" />
+        <div className="flex flex-wrap items-center gap-2">
+          <input type="search" value={search} onChange={event => setSearch(event.target.value)} placeholder="Пошук за назвою або SKU"
+            aria-label="Пошук товарів"
+            className="w-full rounded-xl border border-[#522149] bg-[#1B0918] px-3 py-2 text-sm text-white outline-none focus:border-[#F5B2E2] sm:w-64" />
+          <button
+            type="button"
+            onClick={() => setIsCreating(true)}
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[#F5B2E2] px-4 py-2 text-sm font-semibold text-[#1E0B1A] hover:bg-[#FDBDE9] transition-colors"
+          >
+            <Plus className="h-4 w-4" />
+            <span>Додати букет</span>
+          </button>
+        </div>
       </div>
       {message && <p role="status" className="mb-4 rounded-xl bg-amber-400/10 px-3 py-2 text-sm text-amber-100">{message}</p>}
       {loading ? (
@@ -321,6 +335,15 @@ const CatalogPanel: React.FC<{ token: string; onUnauthorized: () => void }> = ({
                     {product.status !== 'available' ? PRODUCT_STATUS_LABELS[product.status] : product.isAvailable ? 'Продається' : switchedOn ? 'Залишок 0' : 'Немає в наявності'}
                   </p>
                 </div>
+                <button
+                  type="button"
+                  onClick={() => setEditingProduct(product)}
+                  aria-label={`Редагувати ${product.name}`}
+                  title="Редагувати букет і фільтри"
+                  className="rounded-xl border border-[#522149] p-2 text-white/60 hover:border-[#F5B2E2] hover:text-[#F5B2E2] transition-colors"
+                >
+                  <Pencil className="h-4 w-4" />
+                </button>
                 <label className="flex cursor-pointer flex-col items-center gap-1 text-[10px] text-white/60">
                   <input type="checkbox" role="switch" className="peer sr-only" checked={switchedOn} disabled={pending === product.id}
                     onChange={() => void toggle(product)} aria-label={`${product.name}: ${switchedOn ? 'в наявності' : 'немає в наявності'}`} />
@@ -331,6 +354,21 @@ const CatalogPanel: React.FC<{ token: string; onUnauthorized: () => void }> = ({
             );
           })}
         </ul>
+      )}
+      {(isCreating || editingProduct) && (
+        <BouquetFormModal
+          token={token}
+          product={editingProduct}
+          onClose={() => {
+            setIsCreating(false);
+            setEditingProduct(null);
+          }}
+          onSaved={() => {
+            setRefreshTick(n => n + 1);
+            setMessage(editingProduct ? `Букет «${editingProduct.name}» оновлено.` : 'Новий букет додано до каталогу.');
+          }}
+          onUnauthorized={onUnauthorized}
+        />
       )}
     </section>
   );
