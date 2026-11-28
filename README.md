@@ -36,7 +36,8 @@ npm run build
 ```
 
 ### Безперервна інтеграція
-GitHub Actions (`.github/workflows/frontend-ci.yml`) на кожен PR і push у `main` запускає `npm ci`, `npm run lint` і `npm run build` на Node.js з `.nvmrc`.
+Правила гілок, комітів і PR — у [CONTRIBUTING.md](CONTRIBUTING.md).
+GitHub Actions (`.github/workflows/ci.yml`) на кожен PR і push у `main` запускає `npm ci`, `npm run lint` і `npm run build` на Node.js з `.nvmrc`.
 
 ### Перевірка лінтером
 ```bash
