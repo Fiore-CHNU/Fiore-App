@@ -171,7 +171,7 @@ export const OrderThanksPage: React.FC = () => {
   if (state === 'loading') return <Spinner />;
   if (state !== 'ready' || !order || !session) return <NotFound />;
 
-  const trackingUrl = `${window.location.origin}/track/${order.trackingCode}`;
+  const trackingUrl = `${window.location.origin}${import.meta.env.BASE_URL}track/${order.trackingCode}`;
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(trackingUrl);

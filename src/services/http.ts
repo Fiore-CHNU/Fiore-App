@@ -3,7 +3,7 @@
  * The base URL comes from VITE_API_BASE_URL (see .env.example) and defaults to the local backend.
  */
 export const API_BASE_URL: string =
-  (import.meta.env.VITE_API_BASE_URL as string | undefined)?.replace(/\/$/, '') ?? 'http://localhost:5162/api/v1';
+  (import.meta.env.VITE_API_BASE_URL as string | undefined)?.replace(/\/$/, '') || 'http://localhost:5162/api/v1';
 
 /** Error returned by the API, with the parsed JSON body when there is one. */
 export class ApiError extends Error {

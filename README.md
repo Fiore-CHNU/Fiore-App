@@ -39,6 +39,12 @@ npm run build
 Правила гілок, комітів і PR — у [CONTRIBUTING.md](CONTRIBUTING.md).
 GitHub Actions (`.github/workflows/ci.yml`) на кожен PR і push у `main` запускає `npm ci`, `npm run lint` і `npm run build` на Node.js з `.nvmrc`.
 
+### Staging (GitHub Pages)
+Workflow `.github/workflows/deploy-pages.yml` після кожного злиття в `main` публікує сайт на https://fiore-chnu.github.io/Fiore-App/ (EAN-547).
+- Адреса API береться зі змінної репозиторію `VITE_API_BASE_URL` (Settings → Secrets and variables → Actions → Variables), наприклад `https://fiore-api-staging.onrender.com/api/v1`. Без неї сайт звертається до `http://localhost:5162/api/v1`.
+- Збірка використовує `VITE_BASE_PATH=/Fiore-App/`; маршрути React Router враховують цей підшлях, а `404.html` віддає застосунок для прямих посилань на кшталт `/track/<код>`.
+- Розгортання бекенду описане в README репозиторію `Fiore-CHNU/Fiore` (розділ «Staging deployment»).
+
 ### Перевірка лінтером
 ```bash
 npm run lint
