@@ -1,5 +1,6 @@
 import { apiRequest } from './http';
 import type { OrderStatus } from '../types/order';
+import type { ProductDetailsResponse } from '../types/catalog';
 
 export interface AdminOrderListItem {
   id: string;
@@ -69,6 +70,33 @@ export interface AdminProduct {
   imageUrl: string | null;
 }
 
+export interface AdminProductImageInput {
+  imageUrl: string;
+  altText?: string | null;
+  sortOrder: number;
+}
+
+export interface AdminProductCompositionInput {
+  flowerName: string;
+  stemCount: number;
+  note?: string | null;
+}
+
+export interface AdminProductUpsertPayload {
+  sku?: string;
+  name: string;
+  basePrice: number;
+  quantityAvailable: number;
+  description?: string | null;
+  status: 'available' | 'hidden' | 'discontinued';
+  heightCm?: number | null;
+  widthCm?: number | null;
+  packaging?: string | null;
+  images?: AdminProductImageInput[] | null;
+  composition?: AdminProductCompositionInput[] | null;
+  facetIds: string[];
+}
+
 export interface OrderQueueFilter {
   status?: OrderStatus | '';
   deliveryDate?: string;
@@ -111,6 +139,12 @@ export const adminApi = {
     apiRequest<{ text: string }>(`/admin/orders/${orderId}/delivery-summary`, { accessToken: token }),
   listProducts: (token: string, search?: string) =>
     apiRequest<AdminProduct[]>(`/admin/products${search ? `?search=${encodeURIComponent(search)}` : ''}`, { accessToken: token }),
+  getProductDetails: (productId: string) =>
+    apiRequest<ProductDetailsResponse>(`/catalog/products/${productId}`),
+  createProduct: (token: string, payload: AdminProductUpsertPayload) =>
+    apiRequest<{ id: string }>('/admin/products', { method: 'POST', accessToken: token, body: payload }),
+  updateProduct: (token: string, productId: string, payload: Omit<AdminProductUpsertPayload, 'sku'>) =>
+    apiRequest<{ id: string }>(`/admin/products/${productId}`, { method: 'PUT', accessToken: token, body: payload }),
   setAvailability: (token: string, productId: string, isAvailable: boolean) =>
     apiRequest<{ id: string; isTemporarilyUnavailable: boolean; isAvailable: boolean; quantityAvailable: number }>(
       `/admin/products/${productId}/availability`,
