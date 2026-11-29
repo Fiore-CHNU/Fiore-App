@@ -1,5 +1,5 @@
 import React from 'react';
-import { Navigate, useLocation } from 'react-router-dom';
+import { Link, Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth';
 import { STAFF_ROLE_LABELS, type StaffRole } from '../../types/auth';
 
@@ -29,12 +29,12 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
           <p className="text-sm text-white/70 mb-6">
             Ваша роль ({STAFF_ROLE_LABELS[user.role]}) не має доступу до цієї функції.
           </p>
-          <a
-            href="/admin"
+          <Link
+            to="/admin"
             className="px-6 py-2.5 rounded-full bg-[#F5B2E2] hover:bg-[#FDBDE9] text-[#1E0B1A] font-semibold text-sm transition-all"
           >
             Повернутися до адмін-панелі
-          </a>
+          </Link>
         </div>
       </div>
     );

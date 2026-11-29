@@ -224,7 +224,7 @@ export const OrderThanksPage: React.FC = () => {
     );
   }
 
-  const trackingUrl = `${window.location.origin}/track/${order.trackingCode}`;
+  const trackingUrl = `${window.location.origin}${import.meta.env.BASE_URL}track/${order.trackingCode}`;
 
   const handleCopy = async () => {
     try {

@@ -74,11 +74,12 @@ function CatalogRoute({ searchQuery, onSearchChange }: LayoutProps) {
 function AppRoutes() {
   const [searchQuery, setSearchQuery] = useState('');
   const navigate = useNavigate();
+  const location = useLocation();
 
   // Searching from another page returns the customer to the catalogue with the query applied.
   const searchFromAnyPage = (query: string) => {
     setSearchQuery(query);
-    if (window.location.pathname !== '/') navigate('/');
+    if (location.pathname !== '/') navigate('/');
   };
 
   return (
