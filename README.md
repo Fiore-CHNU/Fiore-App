@@ -37,7 +37,7 @@ npm run build
 
 ### Безперервна інтеграція
 Правила гілок, комітів і PR — у [CONTRIBUTING.md](CONTRIBUTING.md).
-GitHub Actions (`.github/workflows/ci.yml`) на кожен PR і push у `main` запускає `npm ci`, `npm run lint` і `npm run build` на Node.js з `.nvmrc`.
+GitHub Actions (`.github/workflows/ci.yml`) на кожен PR і push у `main` запускає `npm ci`, `npm run lint`, `npm test` (54 тести Vitest) і `npm run build` на Node.js з `.nvmrc`.
 
 ### Staging (GitHub Pages)
 Workflow `.github/workflows/deploy-pages.yml` після кожного злиття в `main` публікує сайт на https://fiore-chnu.github.io/Fiore-App/ (EAN-547).

@@ -22,5 +22,8 @@ jobs:
       - name: Lint
         run: npm run lint
 
+      - name: Run unit and component tests
+        run: npm test
+
       - name: Type-check and build
         run: npm run build
