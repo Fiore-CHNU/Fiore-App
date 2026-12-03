@@ -7,4 +7,9 @@ import { defineConfig } from 'vite'
 export default defineConfig({
   base: process.env.VITE_BASE_PATH ?? '/',
   plugins: [react(), tailwindcss()],
+  build: {
+    // NFR-10: explicit compatibility targets for Chrome, Edge, Firefox, and Safari (desktop & iOS)
+    target: ['es2022', 'chrome107', 'edge107', 'firefox104', 'safari16'],
+    cssTarget: ['chrome107', 'edge107', 'firefox104', 'safari16'],
+  },
 })
