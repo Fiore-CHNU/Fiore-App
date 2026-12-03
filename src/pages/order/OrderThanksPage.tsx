@@ -9,6 +9,7 @@ import {
   CreditCard,
   ExternalLink,
   Loader2,
+  Mail,
   PackageSearch,
   Phone,
   RefreshCw,
@@ -17,6 +18,7 @@ import {
 import { ApiError, formatSlot, formatUah } from '../../services/http';
 import { orderApi, orderSessionStore } from '../../services/orderApi';
 import { ORDER_STATUS_LABELS, type OrderDetails, type StoredOrderSession } from '../../types/order';
+import { OrderEmailPreviewModal } from './OrderEmailPreviewModal';
 
 const STORE_PHONE = '+380 50 123 45 67';
 const POLL_INTERVAL_MS = 3_000;
@@ -36,6 +38,7 @@ export const OrderThanksPage: React.FC = () => {
   const [pollAttempts, setPollAttempts] = useState(0);
   const [isChecking, setIsChecking] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [showEmailPreview, setShowEmailPreview] = useState(false);
 
   const fetchOrder = useCallback(
     async (manual = false) => {
@@ -329,14 +332,25 @@ export const OrderThanksPage: React.FC = () => {
           </div>
 
           {/* Actions */}
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2">
-            <Link
-              to={`/track/${order.trackingCode}`}
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full bg-[#F5B2E2] px-6 py-2.5 text-sm font-semibold text-[#1E0B1A] hover:bg-[#FDBDE9] transition-colors"
-            >
-              <ExternalLink className="h-4 w-4" />
-              <span>Відстежити замовлення</span>
-            </Link>
+          <div className="flex flex-col sm:flex-row flex-wrap items-center justify-between gap-3 pt-2">
+            <div className="flex w-full sm:w-auto flex-col sm:flex-row gap-2.5">
+              <Link
+                to={`/track/${order.trackingCode}`}
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full bg-[#F5B2E2] px-6 py-2.5 text-sm font-semibold text-[#1E0B1A] hover:bg-[#FDBDE9] transition-colors"
+              >
+                <ExternalLink className="h-4 w-4" />
+                <span>Відстежити замовлення</span>
+              </Link>
+
+              <button
+                type="button"
+                onClick={() => setShowEmailPreview(true)}
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full border border-[#522149] bg-[#1E0B1A] px-5 py-2.5 text-sm font-medium text-white/85 hover:border-[#F5B2E2] hover:text-white transition-colors"
+              >
+                <Mail className="h-4 w-4 text-[#F5B2E2]" />
+                <span>Лист підтвердження</span>
+              </button>
+            </div>
 
             <Link
               to="/"
@@ -358,6 +372,14 @@ export const OrderThanksPage: React.FC = () => {
           </div>
         </div>
       </div>
+
+      {showEmailPreview && (
+        <OrderEmailPreviewModal
+          order={order}
+          trackingUrl={trackingUrl}
+          onClose={() => setShowEmailPreview(false)}
+        />
+      )}
     </main>
   );
 };
