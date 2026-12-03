@@ -61,6 +61,7 @@ npm run lint
 | **EAN-346** | **US-1.5.2** Frontend: Перемикач сортування (за ціною та новизною) | `main` |  **Done** |
 | **EAN-505 / EAN-517** | Frontend: Компонент Colour Picker (вибір кольорів, контрастні галочки, лічильник, скидання) | `feature/EAN-517-colour-picker` | ✅ **Done** |
 | **EAN-508 / EAN-533** | Frontend: Вибір фільтрів у формі букета (подія, квіти, колір в адмін-панелі) | `feature/EAN-533-bouquet-form-filters` | ✅ **Done** |
+| **EAN-509 / EAN-537** | Frontend: Список кур’єрів, додавання на зміну та швидкий вибір у картці замовлення | `feature/EAN-537-couriers-shift` | ✅ **Done** |
 | **EAN-465** | **NFR-03.2** Frontend: Ліниве завантаження фото (IntersectionObserver) | `main` |  **Done** |
 | **EAN-363** | **US-3.1.2** Frontend: Кнопка «Додати в кошик», лічильник | `main` |  **Done** |
 | **EAN-350 / EAN-352** | **US-2.1.2** Frontend: Галерея: свайп, повний екран (Lightbox), стрілки, брендована заглушка | `feature/EAN-352-gallery-swipe-fullscreen` | ✅ **Done** |
