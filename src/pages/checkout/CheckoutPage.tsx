@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowLeft, Loader2, Lock, ShoppingBag } from 'lucide-react';
+import { ArrowLeft, ChevronDown, ChevronUp, Loader2, Lock, ShoppingBag } from 'lucide-react';
 import { useCart } from '../../hooks/useCart';
 import { ApiError, formatUah } from '../../services/http';
 import { orderApi, orderSessionStore, PHONE_PATTERN } from '../../services/orderApi';
@@ -102,6 +102,7 @@ export const CheckoutPage: React.FC = () => {
   const [banner, setBanner] = useState<string | null>(null);
   const [conflictItems, setConflictItems] = useState<CheckoutConflictItem[]>([]);
   const [cartLoaded, setCartLoaded] = useState(false);
+  const [mobileSummaryOpen, setMobileSummaryOpen] = useState(false);
 
   const loadSlots = useCallback(async (requestedDate?: string) => {
     setSlotsLoading(true);
@@ -247,14 +248,63 @@ export const CheckoutPage: React.FC = () => {
   }
 
   return (
-    <main className="mx-auto max-w-[1200px] px-4 py-8 sm:px-8 lg:py-12">
-      <Link to="/" className="mb-6 inline-flex items-center gap-2 text-sm text-white/60 hover:text-[#F5B2E2]">
+    <main className="mx-auto max-w-[1200px] overflow-x-clip px-4 pt-6 pb-28 sm:px-8 sm:pt-8 lg:py-12">
+      <Link to="/" className="mb-4 sm:mb-6 inline-flex items-center gap-2 text-sm text-white/60 hover:text-[#F5B2E2]">
         <ArrowLeft className="h-4 w-4" /> До каталогу
       </Link>
-      <h1 className="mb-8 font-serif text-3xl sm:text-4xl">Оформлення замовлення</h1>
+      <h1 className="mb-5 sm:mb-8 font-serif text-2xl sm:text-4xl">Оформлення замовлення</h1>
 
-      <form onSubmit={handleSubmit} noValidate className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_380px] lg:items-start">
-        <div className="flex flex-col gap-6">
+      {/* Collapsible mobile order summary at top (NFR-01) */}
+      <div className="mb-5 rounded-2xl border border-[#431A3B] bg-[#2B1127] lg:hidden">
+        <button
+          type="button"
+          onClick={() => setMobileSummaryOpen(open => !open)}
+          aria-expanded={mobileSummaryOpen}
+          className="flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left"
+        >
+          <span className="flex items-center gap-2 text-sm font-medium text-white">
+            <ShoppingBag className="h-4 w-4 text-[#F5B2E2]" />
+            <span>Ваше замовлення ({cart.totalCount} шт.)</span>
+          </span>
+          <span className="flex items-center gap-2">
+            <span className="text-base font-bold text-[#F5B2E2]">{formatUah(cart.grandTotalAmount)}</span>
+            {mobileSummaryOpen ? (
+              <ChevronUp className="h-4 w-4 text-white/60" />
+            ) : (
+              <ChevronDown className="h-4 w-4 text-white/60" />
+            )}
+          </span>
+        </button>
+
+        {mobileSummaryOpen && (
+          <div className="border-t border-[#431A3B] px-4 pb-4 pt-2">
+            <ul className="divide-y divide-[#3A1734]">
+              {items.map(item => (
+                <li key={item.product.id} className="flex items-start justify-between gap-3 py-2 text-xs">
+                  <span className="min-w-0 truncate text-white/90">
+                    {item.product.name} <span className="text-white/50">× {item.quantity}</span>
+                  </span>
+                  <span className="shrink-0 font-semibold text-[#FFD7F1]">{formatUah(item.lineTotal)}</span>
+                </li>
+              ))}
+            </ul>
+            <div className="mt-2 flex justify-between border-t border-[#431A3B] pt-2 text-xs text-white/70">
+              <span>Доставка</span>
+              <span className="text-white">
+                {cart.deliveryFeeAmount === 0 && cart.totalAmount > 0 ? 'Безкоштовно' : formatUah(cart.deliveryFeeAmount)}
+              </span>
+            </div>
+          </div>
+        )}
+      </div>
+
+      <form
+        id="checkout-form"
+        onSubmit={handleSubmit}
+        noValidate
+        className="grid grid-cols-1 gap-5 sm:gap-6 lg:grid-cols-[1fr_380px] lg:items-start"
+      >
+        <div className="flex min-w-0 flex-col gap-5 sm:gap-6">
           <Section step={1} title="Замовник">
             <CustomerFormSection
               contactName={form.contactName}
@@ -396,13 +446,32 @@ export const CheckoutPage: React.FC = () => {
           </div>
 
           <button type="submit" disabled={submitting || cart.isSyncing || blockers.length > 0}
-            className="mt-5 flex w-full items-center justify-center gap-2 rounded-full bg-[#F5B2E2] px-4 py-3 text-sm font-semibold text-[#1E0B1A] shadow-md transition-all hover:bg-[#FDBDE9] active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100">
+            className="mt-5 flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-[#F5B2E2] px-4 py-3 text-sm font-semibold text-[#1E0B1A] shadow-md transition-all hover:bg-[#FDBDE9] active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100">
             {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Lock className="h-4 w-4" />}
             Перейти до оплати {formatUah(cart.grandTotalAmount)}
           </button>
           <p className="mt-3 text-center text-[11px] text-white/40">Неоплачене замовлення автоматично скасовується через 15 хвилин.</p>
         </aside>
       </form>
+
+      {/* Sticky mobile bottom CTA bar (NFR-01) */}
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-[#431A3B] bg-[#1E0B1A]/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-md lg:hidden">
+        <div className="mx-auto flex max-w-xl items-center justify-between gap-3">
+          <div className="min-w-0">
+            <span className="block text-[11px] text-white/55">Разом до сплати</span>
+            <span className="block text-base font-bold text-[#F5B2E2]">{formatUah(cart.grandTotalAmount)}</span>
+          </div>
+          <button
+            type="submit"
+            form="checkout-form"
+            disabled={submitting || cart.isSyncing || blockers.length > 0}
+            className="flex min-h-[46px] shrink-0 items-center justify-center gap-2 rounded-full bg-[#F5B2E2] px-5 py-2.5 text-sm font-semibold text-[#1E0B1A] shadow-md transition-all hover:bg-[#FDBDE9] active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Lock className="h-4 w-4" />}
+            <span>Оплатити</span>
+          </button>
+        </div>
+      </div>
     </main>
   );
 };

@@ -102,7 +102,7 @@ export const DeliverySlotPicker: React.FC<DeliverySlotPickerProps> = ({
           Дата доставки <span className="text-[#F5B2E2]">*</span>
         </label>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-nowrap items-center gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0">
           {quickDates.map(dateOpt => {
             const isSelected = selectedDate === dateOpt.iso;
             return (
@@ -110,7 +110,7 @@ export const DeliverySlotPicker: React.FC<DeliverySlotPickerProps> = ({
                 key={dateOpt.iso}
                 type="button"
                 onClick={() => onDateChange(dateOpt.iso)}
-                className={`group relative flex flex-col items-center justify-center rounded-xl border px-3.5 py-2 transition-all ${
+                className={`group relative flex shrink-0 min-h-[48px] min-w-[74px] flex-col items-center justify-center rounded-xl border px-3.5 py-2 transition-all ${
                   isSelected
                     ? 'border-[#F5B2E2] bg-[#F5B2E2]/15 text-[#F5B2E2] shadow-[0_0_15px_rgba(245,178,226,0.15)] ring-1 ring-[#F5B2E2]'
                     : 'border-[#522149] bg-[#1E0B1A]/80 text-white/80 hover:border-[#F5B2E2]/60 hover:text-white'
@@ -125,7 +125,7 @@ export const DeliverySlotPicker: React.FC<DeliverySlotPickerProps> = ({
           })}
 
           {/* Custom Date Input */}
-          <div className="relative flex items-center">
+          <div className="relative flex shrink-0 items-center">
             <input
               type="date"
               id="deliveryDate"
@@ -138,7 +138,7 @@ export const DeliverySlotPicker: React.FC<DeliverySlotPickerProps> = ({
                   onDateChange(e.target.value);
                 }
               }}
-              className="peer cursor-pointer rounded-xl border border-[#522149] bg-[#1E0B1A] py-2.5 pl-9 pr-3 text-xs font-medium text-white transition-colors hover:border-[#F5B2E2]/60 focus:border-[#F5B2E2] focus:outline-none"
+              className="peer min-h-[48px] cursor-pointer rounded-xl border border-[#522149] bg-[#1E0B1A] py-2.5 pl-9 pr-3 text-sm sm:text-xs font-medium text-white transition-colors hover:border-[#F5B2E2]/60 focus:border-[#F5B2E2] focus:outline-none"
             />
             <Calendar className="pointer-events-none absolute left-3 h-4 w-4 text-white/40 peer-focus:text-[#F5B2E2]" />
           </div>
