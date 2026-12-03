@@ -3,6 +3,7 @@ import { ArrowRight, Ban, Copy, Loader2, Phone, Printer, Truck, X } from 'lucide
 import { ApiError, formatDateTime, formatSlot, formatUah } from '../../services/http';
 import { adminApi, CANCELLABLE, COURIER_STATUSES, NEXT_STATUS, type AdminOrderDetails } from '../../services/adminApi';
 import { normalizePhoneInput, PHONE_PATTERN } from '../../services/orderApi';
+import { couriersStore } from '../../services/couriersStore';
 import { ORDER_STATUS_LABELS } from '../../types/order';
 import { printGreetingCard } from './printGreetingCard';
 
@@ -166,24 +167,44 @@ export const OrderCardDrawer: React.FC<OrderCardDrawerProps> = ({ orderId, token
                   <p className="mb-2 text-white">{order.delivery.courierName}{order.delivery.courierPhone ? `, ${order.delivery.courierPhone}` : ''}</p>
                 )}
                 {canAssignCourier && (
-                  <form className="flex flex-col gap-2 sm:flex-row"
-                    onSubmit={event => {
-                      event.preventDefault();
-                      if (!courierName.trim() || !courierPhoneValid) return;
-                      void run(() => adminApi.assignCourier(token, order.id, courierName.trim(), courierPhone === '+380' ? undefined : courierPhone),
-                        'Кур’єра призначено.', 'Не вдалося призначити кур’єра.');
-                    }}>
-                    <input aria-label="Ім’я кур’єра" placeholder="Ім’я кур’єра" value={courierName} maxLength={120}
-                      onChange={event => setCourierName(event.target.value)}
-                      className="flex-1 rounded-xl border border-[#522149] bg-[#240D20] px-3 py-2 text-sm text-white outline-none focus:border-[#F5B2E2]" />
-                    <input aria-label="Телефон кур’єра" type="tel" value={courierPhone}
-                      onChange={event => setCourierPhone(normalizePhoneInput(event.target.value))}
-                      className={`w-full rounded-xl border bg-[#240D20] px-3 py-2 text-sm text-white outline-none focus:border-[#F5B2E2] sm:w-40 ${courierPhoneValid ? 'border-[#522149]' : 'border-red-400/70'}`} />
-                    <button type="submit" disabled={busy || !courierName.trim() || !courierPhoneValid}
-                      className="rounded-xl bg-[#4E1E45] px-3 py-2 text-sm font-semibold hover:bg-[#5C234E] disabled:opacity-50">
-                      Зберегти
-                    </button>
-                  </form>
+                  <div className="space-y-2.5">
+                    {couriersStore.listOnShift().length > 0 && (
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="text-[11px] text-white/45">На зміні:</span>
+                        {couriersStore.listOnShift().map(shiftCourier => (
+                          <button
+                            key={shiftCourier.id}
+                            type="button"
+                            onClick={() => {
+                              setCourierName(shiftCourier.name);
+                              setCourierPhone(shiftCourier.phone);
+                            }}
+                            className="rounded-lg border border-emerald-400/30 bg-emerald-500/10 px-2.5 py-1 text-[11px] font-medium text-emerald-200 hover:border-emerald-300 hover:bg-emerald-500/20 transition-colors"
+                          >
+                            {shiftCourier.name}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                    <form className="flex flex-col gap-2 sm:flex-row"
+                      onSubmit={event => {
+                        event.preventDefault();
+                        if (!courierName.trim() || !courierPhoneValid) return;
+                        void run(() => adminApi.assignCourier(token, order.id, courierName.trim(), courierPhone === '+380' ? undefined : courierPhone),
+                          'Кур’єра призначено.', 'Не вдалося призначити кур’єра.');
+                      }}>
+                      <input aria-label="Ім’я кур’єра" placeholder="Ім’я кур’єра" value={courierName} maxLength={120}
+                        onChange={event => setCourierName(event.target.value)}
+                        className="flex-1 rounded-xl border border-[#522149] bg-[#240D20] px-3 py-2 text-sm text-white outline-none focus:border-[#F5B2E2]" />
+                      <input aria-label="Телефон кур’єра" type="tel" value={courierPhone}
+                        onChange={event => setCourierPhone(normalizePhoneInput(event.target.value))}
+                        className={`w-full rounded-xl border bg-[#240D20] px-3 py-2 text-sm text-white outline-none focus:border-[#F5B2E2] sm:w-40 ${courierPhoneValid ? 'border-[#522149]' : 'border-red-400/70'}`} />
+                      <button type="submit" disabled={busy || !courierName.trim() || !courierPhoneValid}
+                        className="rounded-xl bg-[#4E1E45] px-3 py-2 text-sm font-semibold hover:bg-[#5C234E] disabled:opacity-50">
+                        Зберегти
+                      </button>
+                    </form>
+                  </div>
                 )}
                 {order.delivery.courierName && (
                   <button onClick={() => void copyDeliveryText()} className="mt-2 inline-flex items-center gap-1.5 text-xs text-[#F5B2E2] hover:underline">

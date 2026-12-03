@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { Bell, BellOff, ClipboardList, Flower2, Loader2, LogOut, Pencil, Plus, RefreshCw, Shield, Store, User } from 'lucide-react';
+import { Bell, BellOff, ClipboardList, Flower2, Loader2, LogOut, Pencil, Plus, RefreshCw, Shield, Store, Truck, User } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import { ApiError, formatDateTime, formatSlot, formatUah } from '../../services/http';
 import { adminApi, type AdminOrderListItem, type AdminProduct } from '../../services/adminApi';
@@ -8,6 +8,7 @@ import { ORDER_STATUS_LABELS, type OrderStatus } from '../../types/order';
 import { STAFF_ROLE_LABELS } from '../../types/auth';
 import { OrderCardDrawer } from './OrderCardDrawer';
 import { BouquetFormModal } from './BouquetFormModal';
+import { CouriersPanel } from './CouriersPanel';
 
 /** US-9.1: new paid orders appear within 30 seconds. */
 const POLL_INTERVAL_MS = 30_000;
@@ -46,7 +47,7 @@ const playChime = (context: AudioContext) => {
 export const AdminDashboardPage: React.FC = () => {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
-  const [tab, setTab] = useState<'orders' | 'catalog'>('orders');
+  const [tab, setTab] = useState<'orders' | 'catalog' | 'couriers'>('orders');
 
   const handleSignOut = useCallback(() => {
     // US-7.1 scenario 4: sign out and return to the login page.
@@ -80,7 +81,11 @@ export const AdminDashboardPage: React.FC = () => {
           </div>
         </div>
         <nav className="max-w-7xl mx-auto px-4 sm:px-8 flex gap-1" aria-label="Розділи">
-          {([['orders', 'Замовлення', ClipboardList], ['catalog', 'Каталог', Flower2]] as const).map(([value, label, Icon]) => (
+          {([
+            ['orders', 'Замовлення', ClipboardList],
+            ['catalog', 'Каталог', Flower2],
+            ['couriers', 'Кур’єри', Truck],
+          ] as const).map(([value, label, Icon]) => (
             <button key={value} onClick={() => setTab(value)} aria-current={tab === value ? 'page' : undefined}
               className={`flex items-center gap-2 px-4 py-2.5 text-sm border-b-2 transition-colors ${tab === value ? 'border-[#F5B2E2] text-[#F5B2E2]' : 'border-transparent text-white/60 hover:text-white'}`}>
               <Icon className="w-4 h-4" /> {label}
@@ -90,9 +95,13 @@ export const AdminDashboardPage: React.FC = () => {
       </header>
 
       <main className="flex-1 max-w-7xl mx-auto w-full p-4 sm:p-8">
-        {tab === 'orders'
-          ? <OrdersPanel token={user.token} onUnauthorized={handleSignOut} />
-          : <CatalogPanel token={user.token} onUnauthorized={handleSignOut} />}
+        {tab === 'orders' ? (
+          <OrdersPanel token={user.token} onUnauthorized={handleSignOut} />
+        ) : tab === 'catalog' ? (
+          <CatalogPanel token={user.token} onUnauthorized={handleSignOut} />
+        ) : (
+          <CouriersPanel />
+        )}
       </main>
     </div>
   );
