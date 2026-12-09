@@ -19,13 +19,25 @@
   --color-fiore-footer: #421838;
 }
 
+:root {
+  color-scheme: dark;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scrollbar-width: thin;
+  scrollbar-color: #5C234E #1E0B1A;
+}
+
 body {
   font-family: var(--font-sans);
   background-color: #1E0B1A;
   color: #FFFFFF;
   margin: 0;
   padding: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-tap-highlight-color: rgba(245, 178, 226, 0.2);
 }
 
 h1, h2, h3, h4, .font-serif {
@@ -36,7 +48,13 @@ h1, h2, h3, h4, .font-serif {
   font-family: var(--font-script);
 }
 
-/* Custom scrollbar */
+/* Cross-browser native date/select dark controls (Chrome, Edge, Firefox, Safari) */
+input[type="date"]::-webkit-calendar-picker-indicator {
+  filter: invert(0.85) sepia(0.15) saturate(1.5) hue-rotate(285deg);
+  cursor: pointer;
+}
+
+/* Custom scrollbar (Chromium / Safari / Edge) */
 ::-webkit-scrollbar {
   width: 7px;
   height: 7px;
@@ -50,4 +68,14 @@ h1, h2, h3, h4, .font-serif {
 }
 ::-webkit-scrollbar-thumb:hover {
   background: #F5B2E2;
+}
+
+/* Respect user motion preferences across all browsers */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
