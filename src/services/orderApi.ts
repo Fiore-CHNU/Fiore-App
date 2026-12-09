@@ -56,6 +56,11 @@ export const orderApi = {
       cartToken: sessionToken,
     }),
   track: (trackingCode: string) => apiRequest<TrackedOrder>(`/orders/track/${encodeURIComponent(trackingCode)}`),
+  cancelByTrackingCode: (trackingCode: string, reason?: string) =>
+    apiRequest<{ status: string }>(`/orders/track/${encodeURIComponent(trackingCode)}/cancel`, {
+      method: 'POST',
+      body: reason ? { reason } : {},
+    }),
 };
 
 /* ---------- Browser storage for guest sessions ---------- */

@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import {
   AlertCircle,
   ArrowLeft,
+  Ban,
   CalendarClock,
   Check,
   CheckCircle2,
@@ -23,6 +24,12 @@ import { ORDER_STATUS_LABELS, type OrderStatus, type TrackedOrder } from '../../
 
 const STORE_PHONE = '+380 50 123 45 67';
 const POLL_INTERVAL_MS = 20_000;
+const CANCELLABLE_BY_CUSTOMER: OrderStatus[] = ['pendingPayment', 'paid', 'accepted'];
+const CANCEL_REASONS = [
+  'Змінилися плани',
+  'Помилка в адресі або часі доставки',
+  'Хочу обрати інший букет',
+];
 
 interface StepInfo {
   id: number;
@@ -102,6 +109,10 @@ export const TrackOrderPage: React.FC = () => {
   const [copiedLink, setCopiedLink] = useState(false);
   const [copiedNumber, setCopiedNumber] = useState(false);
   const [lastUpdated, setLastUpdated] = useState<Date>(() => new Date());
+  const [confirmCancelOpen, setConfirmCancelOpen] = useState(false);
+  const [cancelReason, setCancelReason] = useState('');
+  const [cancelling, setCancelling] = useState(false);
+  const [cancelError, setCancelError] = useState<string | null>(null);
 
   const fetchOrder = useCallback(
     async (isManualRefresh = false) => {
@@ -163,6 +174,28 @@ export const TrackOrderPage: React.FC = () => {
       setTimeout(() => setCopiedNumber(false), 2000);
     } catch {
       // ignore
+    }
+  };
+
+  const handleCancelOrder = async () => {
+    if (!trackingCode || !order) return;
+    setCancelling(true);
+    setCancelError(null);
+    try {
+      await orderApi.cancelByTrackingCode(trackingCode, cancelReason || undefined);
+      setConfirmCancelOpen(false);
+      await fetchOrder(true);
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 409) {
+        setCancelError('Замовлення вже передано у складання або доставку. Для скасування зателефонуйте нам.');
+        await fetchOrder(true);
+      } else if (error instanceof ApiError && (error.status === 404 || error.status === 405)) {
+        setCancelError(`Онлайн-скасування тимчасово недоступне. Будь ласка, зателефонуйте до магазину: ${STORE_PHONE}.`);
+      } else {
+        setCancelError('Не вдалося скасувати замовлення. Спробуйте ще раз або зверніться до підтримки.');
+      }
+    } finally {
+      setCancelling(false);
     }
   };
 
@@ -442,6 +475,91 @@ export const TrackOrderPage: React.FC = () => {
                   </div>
                 ))}
               </div>
+            </div>
+          )}
+
+          {/* Customer Order Cancellation (EAN-506 / EAN-525) */}
+          {CANCELLABLE_BY_CUSTOMER.includes(order.status) && (
+            <div className="rounded-2xl border border-red-400/25 bg-red-950/15 p-4 space-y-3">
+              {!confirmCancelOpen ? (
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div className="text-xs text-white/70">
+                    <p className="font-semibold text-white/90">Потрібно скасувати замовлення?</p>
+                    <p className="mt-0.5 text-white/55">
+                      Ви можете скасувати замовлення, поки флорист ще не розпочав складання букета.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setCancelError(null);
+                      setConfirmCancelOpen(true);
+                    }}
+                    className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-full border border-red-400/45 bg-red-500/10 px-4 py-2 text-xs font-semibold text-red-200 hover:bg-red-500/20 transition-colors"
+                  >
+                    <Ban className="h-3.5 w-3.5" />
+                    <span>Скасувати замовлення</span>
+                  </button>
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  <div>
+                    <p className="text-sm font-semibold text-red-200">
+                      Підтвердити скасування замовлення {order.orderNumber}?
+                    </p>
+                    <p className="mt-0.5 text-xs text-white/60">
+                      Цю дію неможливо скасувати. За бажанням оберіть причину:
+                    </p>
+                  </div>
+
+                  <div className="flex flex-wrap gap-1.5">
+                    {CANCEL_REASONS.map(reason => (
+                      <button
+                        key={reason}
+                        type="button"
+                        onClick={() => setCancelReason(current => (current === reason ? '' : reason))}
+                        className={`rounded-lg border px-2.5 py-1 text-xs transition-colors ${
+                          cancelReason === reason
+                            ? 'border-red-300 bg-red-400/20 text-red-100 font-semibold'
+                            : 'border-[#522149] bg-[#1E0B1A] text-white/70 hover:border-red-300/50'
+                        }`}
+                      >
+                        {reason}
+                      </button>
+                    ))}
+                  </div>
+
+                  {cancelError && (
+                    <p role="alert" className="flex items-center gap-1.5 text-xs text-red-300">
+                      <AlertCircle className="h-3.5 w-3.5 shrink-0" />
+                      <span>{cancelError}</span>
+                    </p>
+                  )}
+
+                  <div className="flex flex-wrap items-center gap-2 pt-1">
+                    <button
+                      type="button"
+                      disabled={cancelling}
+                      onClick={() => void handleCancelOrder()}
+                      className="inline-flex items-center gap-1.5 rounded-full bg-red-500 px-4 py-2 text-xs font-semibold text-white hover:bg-red-400 transition-colors disabled:opacity-50"
+                    >
+                      {cancelling ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Ban className="h-3.5 w-3.5" />}
+                      <span>Так, скасувати</span>
+                    </button>
+                    <button
+                      type="button"
+                      disabled={cancelling}
+                      onClick={() => {
+                        setConfirmCancelOpen(false);
+                        setCancelError(null);
+                      }}
+                      className="rounded-full border border-[#522149] px-4 py-2 text-xs font-medium text-white/80 hover:border-[#F5B2E2]/60 hover:text-white transition-colors"
+                    >
+                      Залишити замовлення
+                    </button>
+                  </div>
+                </div>
+              )}
             </div>
           )}
 
