@@ -2,6 +2,29 @@
 
 **Fiore** — це сучасний веб-додаток електронної комерції для замовлення преміальних квіткових композицій та букетів. Інтерфейс виконаний у вишуканій темній колірній гамі *Dark Luxury / Noir* (`#1E0B1A`, сливово-рожеві акценти `#F5B2E2`, глибокі винні тони) згідно з дизайн-системою Figma.
 
+**Демо (staging):** https://fiore-chnu.github.io/Fiore-App/ · API: https://fiore-api-staging.onrender.com/swagger · бекенд: [Fiore-CHNU/Fiore](https://github.com/Fiore-CHNU/Fiore)
+
+> Бекенд працює на безкоштовному тарифі Render і «засинає» після простою — перше завантаження каталогу може тривати до хвилини.
+
+### Що реалізовано в MVP
+- Каталог букетів: пошук, фільтри, сортування, картка товару та «Схожі букети».
+- Гостьовий кошик із перевіркою залишків.
+- Оформлення: телефон +380, текст листівки, вибір дати та 2-годинного слоту доставки, оплата через тестовий шлюз.
+- Відстеження замовлення за унікальним посиланням.
+- Адмін-панель персоналу: черга замовлень, зміна статусів, призначення кур'єра.
+
+### Команда — Team 3 «Everything at Once»
+
+| Учасник | Роль |
+|---|---|
+| Anna Morozova | Project Manager |
+| Maryna Steniuk | Business Analyst |
+| Anastasiia Melnyk | UI/UX Designer |
+| Kateryna Servetnyk | QA Engineer |
+| Stanislav Tataren | Back-end Developer |
+| Bohdan Rybonka | Back-end Developer |
+| Alin-Adinel Rusnak | Full-stack Developer |
+
 ---
 
 ## 🛠 Технологічний стек
