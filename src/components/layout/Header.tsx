@@ -61,6 +61,12 @@ export const Header: React.FC<HeaderProps> = ({
           >
             Контакти
           </a>
+          <Link
+            to="/login"
+            className="text-white/80 hover:text-[#F5B2E2] transition-colors font-medium"
+          >
+            Кабінет
+          </Link>
         </nav>
 
         {/* Right: Actions */}

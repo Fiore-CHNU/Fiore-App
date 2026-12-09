@@ -7,6 +7,7 @@ import { CartDrawer } from './components/cart/CartDrawer';
 import { ProductDetailsModal } from './components/product/ProductDetailsModal';
 import { AdminLoginPage } from './pages/admin/AdminLoginPage';
 import { AdminDashboardPage } from './pages/admin/AdminDashboardPage';
+import { CustomerAuthPage } from './pages/auth/CustomerAuthPage';
 import { CheckoutPage } from './pages/checkout/CheckoutPage';
 import { PaymentPage, TrackOrderPage } from './pages/order/OrderPages';
 import { OrderThanksPage } from './pages/order/OrderThanksPage';
@@ -92,6 +93,10 @@ function AppRoutes() {
         <Route path="/order/:orderId/thanks" element={<OrderThanksPage />} />
         <Route path="/order/:orderId/expired" element={<PaymentExpiredPage />} />
         <Route path="/track/:trackingCode" element={<TrackOrderPage />} />
+        {/* Customer authentication forms (EAN-511 / EAN-521) */}
+        <Route path="/login" element={<CustomerAuthPage initialMode="login" />} />
+        <Route path="/register" element={<CustomerAuthPage initialMode="register" />} />
+        <Route path="/forgot-password" element={<CustomerAuthPage initialMode="forgot" />} />
       </Route>
 
       {/* Admin / Staff Login (US-7.1 / EAN-426 / EAN-428) */}
