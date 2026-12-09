@@ -1,7 +1,12 @@
 import React, { useEffect, useState } from 'react';
-import { AlertCircle, Loader2, Save, X } from 'lucide-react';
-import { ApiError } from '../../services/http';
-import { adminApi, type AdminProduct, type AdminProductUpsertPayload } from '../../services/adminApi';
+import { AlertCircle, AlertTriangle, Check, Loader2, Plus, Save, Trash2, X } from 'lucide-react';
+import { ApiError, formatUah } from '../../services/http';
+import {
+  adminApi,
+  type AdminProduct,
+  type AdminProductCompositionInput,
+  type AdminProductUpsertPayload,
+} from '../../services/adminApi';
 import { DEFAULT_FACETS, fetchCatalogFacets } from '../../services/api';
 import type { CatalogFacetItem, ProductDetailsResponse } from '../../types/catalog';
 import { BouquetFacetsSelector } from './BouquetFacetsSelector';
@@ -44,7 +49,23 @@ export const BouquetFormModal: React.FC<BouquetFormModalProps> = ({
   const [packaging, setPackaging] = useState('');
   const [imageUrl, setImageUrl] = useState(product?.imageUrl ?? '');
   const [selectedFacetIds, setSelectedFacetIds] = useState<string[]>([]);
+  const [composition, setComposition] = useState<AdminProductCompositionInput[]>([]);
   const [existingDetails, setExistingDetails] = useState<ProductDetailsResponse | null>(null);
+  const [pendingPriceConfirm, setPendingPriceConfirm] = useState(false);
+
+  const originalPrice = existingDetails?.price ?? product?.price ?? null;
+  const parsedCurrentPrice = Number(basePrice);
+  const priceHasChanged =
+    isEdit &&
+    originalPrice !== null &&
+    !Number.isNaN(parsedCurrentPrice) &&
+    parsedCurrentPrice !== originalPrice;
+  const priceDiff = priceHasChanged && originalPrice !== null ? parsedCurrentPrice - originalPrice : 0;
+  const priceDiffPercent =
+    priceHasChanged && originalPrice && originalPrice > 0
+      ? Math.round((priceDiff / originalPrice) * 100)
+      : null;
+  const isLargePriceJump = priceDiffPercent !== null && Math.abs(priceDiffPercent) >= 20;
 
   // Load available catalog facets from backend
   useEffect(() => {
@@ -79,6 +100,13 @@ export const BouquetFormModal: React.FC<BouquetFormModalProps> = ({
         setPackaging(details.packaging ?? '');
         setImageUrl(details.images[0]?.imageUrl ?? product.imageUrl ?? '');
         setSelectedFacetIds(details.facets.map(f => f.id));
+        setComposition(
+          details.composition.map(c => ({
+            flowerName: c.flowerName,
+            stemCount: c.stemCount,
+            note: c.note ?? '',
+          }))
+        );
       })
       .catch(() => {
         // Basic product fields from list remain editable
@@ -125,6 +153,20 @@ export const BouquetFormModal: React.FC<BouquetFormModalProps> = ({
       return;
     }
 
+    // EAN-507 / EAN-529: require explicit confirmation when changing bouquet price
+    if (priceHasChanged && !pendingPriceConfirm) {
+      setPendingPriceConfirm(true);
+      return;
+    }
+
+    const validComposition = composition
+      .filter(row => row.flowerName.trim() && row.stemCount > 0)
+      .map(row => ({
+        flowerName: row.flowerName.trim(),
+        stemCount: Math.max(1, Math.round(row.stemCount)),
+        note: row.note?.trim() || null,
+      }));
+
     const images = imageUrl.trim()
       ? [
           {
@@ -154,11 +196,7 @@ export const BouquetFormModal: React.FC<BouquetFormModalProps> = ({
       widthCm: widthCm.trim() ? Number(widthCm) : null,
       packaging: packaging.trim() || null,
       images,
-      composition: existingDetails?.composition.map(c => ({
-        flowerName: c.flowerName,
-        stemCount: c.stemCount,
-        note: c.note,
-      })) ?? null,
+      composition: validComposition.length > 0 ? validComposition : null,
       facetIds: selectedFacetIds,
     };
 
@@ -269,9 +307,19 @@ export const BouquetFormModal: React.FC<BouquetFormModalProps> = ({
                   min={0}
                   step={10}
                   value={basePrice}
-                  onChange={e => setBasePrice(e.target.value)}
+                  onChange={e => {
+                    setBasePrice(e.target.value);
+                    setPendingPriceConfirm(false);
+                  }}
                   className={fieldClass}
                 />
+                {priceHasChanged && originalPrice !== null && (
+                  <span className="text-[11px] text-amber-200">
+                    Було {formatUah(originalPrice)} → зміна {priceDiff > 0 ? '+' : ''}
+                    {formatUah(priceDiff)}
+                    {priceDiffPercent !== null ? ` (${priceDiffPercent > 0 ? '+' : ''}${priceDiffPercent}%)` : ''}
+                  </span>
+                )}
               </label>
 
               <label className="flex flex-col gap-1 text-xs text-[#FFD7F1]/85">
@@ -358,6 +406,74 @@ export const BouquetFormModal: React.FC<BouquetFormModalProps> = ({
               </label>
             </div>
 
+            {/* Bouquet Composition Editor (EAN-507 / EAN-529) */}
+            <div className="space-y-3 rounded-2xl border border-[#481A3F] bg-[#1B0918]/80 p-4">
+              <div className="flex items-center justify-between gap-2">
+                <div>
+                  <h3 className="text-sm font-semibold text-white">Склад букета</h3>
+                  <p className="text-[11px] text-white/50">Квіти та кількість стебел у композиції</p>
+                </div>
+                <button
+                  type="button"
+                  disabled={saving}
+                  onClick={() =>
+                    setComposition(prev => [...prev, { flowerName: '', stemCount: 5, note: '' }])
+                  }
+                  className="inline-flex items-center gap-1 rounded-lg border border-[#522149] px-2.5 py-1 text-xs font-medium text-[#F5B2E2] hover:border-[#F5B2E2]"
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                  <span>Додати квітку</span>
+                </button>
+              </div>
+
+              {composition.length === 0 ? (
+                <p className="text-xs italic text-white/40">Склад ще не заповнено.</p>
+              ) : (
+                <div className="space-y-2">
+                  {composition.map((row, index) => (
+                    <div key={index} className="grid grid-cols-[1fr_76px_auto] gap-2 items-center">
+                      <input
+                        type="text"
+                        placeholder="Назва квітки (напр. Троянда)"
+                        value={row.flowerName}
+                        onChange={e =>
+                          setComposition(prev =>
+                            prev.map((item, idx) =>
+                              idx === index ? { ...item, flowerName: e.target.value } : item
+                            )
+                          )
+                        }
+                        className={fieldClass}
+                      />
+                      <input
+                        type="number"
+                        min={1}
+                        max={500}
+                        aria-label="Кількість стебел"
+                        value={row.stemCount}
+                        onChange={e =>
+                          setComposition(prev =>
+                            prev.map((item, idx) =>
+                              idx === index ? { ...item, stemCount: Number(e.target.value) || 1 } : item
+                            )
+                          )
+                        }
+                        className={`${fieldClass} text-center`}
+                      />
+                      <button
+                        type="button"
+                        aria-label="Видалити позицію складу"
+                        onClick={() => setComposition(prev => prev.filter((_, idx) => idx !== index))}
+                        className="rounded-xl p-2 text-white/40 hover:bg-red-500/10 hover:text-red-300"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
             {/* Catalog Filters Selector (EAN-533) */}
             <BouquetFacetsSelector
               facets={facets}
@@ -366,24 +482,83 @@ export const BouquetFormModal: React.FC<BouquetFormModalProps> = ({
               disabled={saving}
             />
 
+            {/* Price Change Confirmation Banner (EAN-507 / EAN-529) */}
+            {pendingPriceConfirm && originalPrice !== null && (
+              <div
+                role="alert"
+                className={`rounded-2xl border p-4 space-y-2.5 text-xs ${
+                  isLargePriceJump
+                    ? 'border-red-400/45 bg-red-500/15 text-red-100'
+                    : 'border-amber-300/45 bg-amber-400/15 text-amber-100'
+                }`}
+              >
+                <div className="flex items-start gap-2.5">
+                  <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+                  <div className="space-y-1">
+                    <p className="text-sm font-semibold">Підтвердіть зміну ціни букета</p>
+                    <p className="font-mono text-sm">
+                      <span className="line-through opacity-65">{formatUah(originalPrice)}</span>{' '}
+                      <span className="font-bold">→ {formatUah(parsedCurrentPrice)}</span>{' '}
+                      <span>
+                        ({priceDiff > 0 ? '+' : ''}
+                        {formatUah(priceDiff)}
+                        {priceDiffPercent !== null ? `, ${priceDiffPercent > 0 ? '+' : ''}${priceDiffPercent}%` : ''})
+                      </span>
+                    </p>
+                    {isLargePriceJump && (
+                      <p className="font-semibold text-red-200">
+                        Увага: ціна змінюється більш ніж на 20%! Перевірте, чи немає одруківки.
+                      </p>
+                    )}
+                    <p className="opacity-80">
+                      Нова ціна одразу оновиться у каталозі. Для клієнтів, у яких букет вже в кошику, система запросить підтвердження нової ціни перед оплатою.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            )}
+
             {/* Footer Actions */}
-            <div className="flex items-center justify-end gap-3 border-t border-[#431A3C] pt-4">
-              <button
-                type="button"
-                disabled={saving}
-                onClick={onClose}
-                className="rounded-full border border-[#522149] px-5 py-2 text-xs font-medium text-white/75 hover:border-[#F5B2E2]/60 hover:text-white"
-              >
-                Скасувати
-              </button>
-              <button
-                type="submit"
-                disabled={saving}
-                className="inline-flex items-center gap-2 rounded-full bg-[#F5B2E2] px-6 py-2 text-xs font-semibold text-[#1E0B1A] hover:bg-[#FDBDE9] disabled:opacity-50"
-              >
-                {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
-                <span>{isEdit ? 'Зберегти зміни' : 'Створити букет'}</span>
-              </button>
+            <div className="flex flex-wrap items-center justify-end gap-3 border-t border-[#431A3C] pt-4">
+              {pendingPriceConfirm ? (
+                <>
+                  <button
+                    type="button"
+                    disabled={saving}
+                    onClick={() => setPendingPriceConfirm(false)}
+                    className="rounded-full border border-[#522149] px-5 py-2 text-xs font-medium text-white/80 hover:border-[#F5B2E2]/60 hover:text-white"
+                  >
+                    Повернутися до редагування
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={saving}
+                    className="inline-flex items-center gap-2 rounded-full bg-amber-300 px-6 py-2 text-xs font-semibold text-[#1E0B1A] hover:bg-amber-200 disabled:opacity-50"
+                  >
+                    {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4 stroke-[2.5]" />}
+                    <span>Підтвердити нову ціну та зберегти</span>
+                  </button>
+                </>
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    disabled={saving}
+                    onClick={onClose}
+                    className="rounded-full border border-[#522149] px-5 py-2 text-xs font-medium text-white/75 hover:border-[#F5B2E2]/60 hover:text-white"
+                  >
+                    Скасувати
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={saving}
+                    className="inline-flex items-center gap-2 rounded-full bg-[#F5B2E2] px-6 py-2 text-xs font-semibold text-[#1E0B1A] hover:bg-[#FDBDE9] disabled:opacity-50"
+                  >
+                    {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
+                    <span>{isEdit ? 'Зберегти зміни' : 'Створити букет'}</span>
+                  </button>
+                </>
+              )}
             </div>
           </form>
         )}
