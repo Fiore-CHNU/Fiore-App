@@ -240,7 +240,7 @@ export const CheckoutPage: React.FC = () => {
         <ShoppingBag className="mb-4 h-10 w-10 text-[#F5B2E2]/70" />
         <h1 className="mb-2 font-serif text-2xl">Кошик порожній</h1>
         <p className="mb-6 text-sm text-white/60">Оберіть букет у каталозі, щоб оформити замовлення.</p>
-        <Link to="/" className="rounded-full bg-[#F5B2E2] px-6 py-2.5 text-sm font-semibold text-[#1E0B1A] hover:bg-[#FDBDE9]">
+        <Link to="/catalog" className="rounded-full bg-[#F5B2E2] px-6 py-2.5 text-sm font-semibold text-[#1E0B1A] hover:bg-[#FDBDE9]">
           До каталогу
         </Link>
       </main>
@@ -249,7 +249,7 @@ export const CheckoutPage: React.FC = () => {
 
   return (
     <main className="mx-auto max-w-[1200px] overflow-x-clip px-4 pt-6 pb-28 sm:px-8 sm:pt-8 lg:py-12">
-      <Link to="/" className="mb-4 sm:mb-6 inline-flex items-center gap-2 text-sm text-white/60 hover:text-[#F5B2E2]">
+      <Link to="/catalog" className="mb-4 sm:mb-6 inline-flex items-center gap-2 text-sm text-white/60 hover:text-[#F5B2E2]">
         <ArrowLeft className="h-4 w-4" /> До каталогу
       </Link>
       <h1 className="mb-5 sm:mb-8 font-serif text-2xl sm:text-4xl">Оформлення замовлення</h1>

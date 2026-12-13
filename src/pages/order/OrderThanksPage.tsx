@@ -133,7 +133,7 @@ export const OrderThanksPage: React.FC = () => {
             .
           </p>
           <Link
-            to="/"
+            to="/catalog"
             className="inline-block rounded-full bg-[#F5B2E2] px-6 py-2.5 text-sm font-semibold text-[#1E0B1A] hover:bg-[#FDBDE9] transition-colors"
           >
             До каталогу
@@ -353,7 +353,7 @@ export const OrderThanksPage: React.FC = () => {
             </div>
 
             <Link
-              to="/"
+              to="/catalog"
               className="text-sm text-white/65 hover:text-[#F5B2E2] transition-colors"
             >
               Повернутися до каталогу

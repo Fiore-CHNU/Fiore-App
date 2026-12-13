@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { Search, X, Filter } from 'lucide-react';
 import { FilterSidebar } from '../components/catalog/FilterSidebar';
 import { CatalogGrid } from '../components/catalog/CatalogGrid';
@@ -19,6 +20,9 @@ export const CatalogPage: React.FC<CatalogPageProps> = ({
   onAddToCart,
   onSelectProduct,
 }) => {
+  const [searchParams] = useSearchParams();
+  const initialOccasion = searchParams.get('occasion');
+
   const [products, setProducts] = useState<CatalogProductItem[]>([]);
   const [facets, setFacets] = useState<CatalogFacetItem[]>(DEFAULT_FACETS);
   const [isLoading, setIsLoading] = useState(true);
@@ -32,7 +36,7 @@ export const CatalogPage: React.FC<CatalogPageProps> = ({
     minPrice: undefined,
     maxPrice: undefined,
     inStockOnly: false,
-    occasions: [],
+    occasions: initialOccasion ? [initialOccasion] : [],
     flowerTypes: [],
     colors: [],
   });

@@ -164,7 +164,7 @@ export const CustomerAuthPage: React.FC<CustomerAuthPageProps> = ({ initialMode 
 
           <div className="flex flex-col gap-3">
             <Link
-              to="/"
+              to="/catalog"
               className="w-full rounded-full bg-[#F5B2E2] px-6 py-2.5 text-sm font-semibold text-[#1E0B1A] hover:bg-[#FDBDE9] transition-colors"
             >
               Перейти до каталогу
@@ -189,7 +189,7 @@ export const CustomerAuthPage: React.FC<CustomerAuthPageProps> = ({ initialMode 
   return (
     <main className="mx-auto max-w-md px-4 py-10 sm:py-16">
       <Link
-        to="/"
+        to="/catalog"
         className="mb-5 inline-flex items-center gap-2 text-sm text-white/60 hover:text-[#F5B2E2] transition-colors"
       >
         <ArrowLeft className="h-4 w-4" />
