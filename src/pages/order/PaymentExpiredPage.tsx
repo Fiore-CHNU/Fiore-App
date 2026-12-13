@@ -80,7 +80,7 @@ export const PaymentExpiredPage: React.FC = () => {
   return (
     <main className="mx-auto max-w-2xl px-4 py-10 sm:px-6 sm:py-16">
       <Link
-        to="/"
+        to="/catalog"
         className="mb-6 inline-flex items-center gap-2 text-sm text-white/60 hover:text-[#F5B2E2] transition-colors"
       >
         <ArrowLeft className="h-4 w-4" />
@@ -173,7 +173,7 @@ export const PaymentExpiredPage: React.FC = () => {
             </button>
 
             <Link
-              to="/"
+              to="/catalog"
               className="inline-flex items-center justify-center rounded-full border border-[#522149] bg-[#1E0B1A] px-6 py-3 text-sm font-medium text-white/85 hover:border-[#F5B2E2]/60 hover:text-white transition-colors"
             >
               До каталогу

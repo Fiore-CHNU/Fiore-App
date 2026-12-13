@@ -29,7 +29,7 @@ const NotFound: React.FC<{ title?: string }> = ({ title = 'Замовлення 
     <p className="mb-6 text-sm text-white/60">
       Перевірте посилання або зверніться до магазину: <a className="text-[#F5B2E2]" href={`tel:${STORE_PHONE.replace(/\s/g, '')}`}>{STORE_PHONE}</a>.
     </p>
-    <Link to="/" className="rounded-full bg-[#F5B2E2] px-6 py-2.5 text-sm font-semibold text-[#1E0B1A] hover:bg-[#FDBDE9]">До каталогу</Link>
+    <Link to="/catalog" className="rounded-full bg-[#F5B2E2] px-6 py-2.5 text-sm font-semibold text-[#1E0B1A] hover:bg-[#FDBDE9]">До каталогу</Link>
   </PageCard>
 );
 
@@ -212,7 +212,7 @@ export const OrderThanksPage: React.FC = () => {
           </button>
         </div>
       </div>
-      <Link to="/" className="mt-6 inline-block text-sm text-white/60 hover:text-[#F5B2E2]">Повернутися до каталогу</Link>
+      <Link to="/catalog" className="mt-6 inline-block text-sm text-white/60 hover:text-[#F5B2E2]">Повернутися до каталогу</Link>
     </PageCard>
   );
 };

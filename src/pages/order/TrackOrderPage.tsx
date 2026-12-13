@@ -221,7 +221,7 @@ export const TrackOrderPage: React.FC = () => {
           </p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
             <Link
-              to="/"
+              to="/catalog"
               className="w-full sm:w-auto rounded-full bg-[#F5B2E2] px-6 py-2.5 text-sm font-semibold text-[#1E0B1A] hover:bg-[#FDBDE9] transition-colors"
             >
               До каталогу
@@ -247,7 +247,7 @@ export const TrackOrderPage: React.FC = () => {
       {/* Back button & quick actions */}
       <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
         <Link
-          to="/"
+          to="/catalog"
           className="inline-flex items-center gap-2 text-sm text-white/60 hover:text-[#F5B2E2] transition-colors"
         >
           <ArrowLeft className="h-4 w-4" />

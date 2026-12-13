@@ -3,6 +3,7 @@ import { Routes, Route, Navigate, Outlet, useLocation, useNavigate } from 'react
 import { Header } from './components/layout/Header';
 import { Footer } from './components/layout/Footer';
 import { CatalogPage } from './pages/CatalogPage';
+import { HomePage } from './pages/HomePage';
 import { CartDrawer } from './components/cart/CartDrawer';
 import { ProductDetailsModal } from './components/product/ProductDetailsModal';
 import { AdminLoginPage } from './pages/admin/AdminLoginPage';
@@ -44,6 +45,29 @@ function SiteLayout({ searchQuery, onSearchChange }: LayoutProps) {
   );
 }
 
+function HomeRoute() {
+  const [selectedProduct, setSelectedProduct] = useState<CatalogProductItem | null>(null);
+  const { addToCart } = useCart();
+
+  const handleAddToCart = (product: CatalogProductItem) => {
+    void addToCart(product);
+  };
+
+  return (
+    <>
+      <HomePage onAddToCart={handleAddToCart} onSelectProduct={setSelectedProduct} />
+      {selectedProduct && (
+        <ProductDetailsModal
+          productId={selectedProduct.id}
+          onClose={() => setSelectedProduct(null)}
+          onSelectProduct={setSelectedProduct}
+          onAddToCart={handleAddToCart}
+        />
+      )}
+    </>
+  );
+}
+
 function CatalogRoute({ searchQuery, onSearchChange }: LayoutProps) {
   const [selectedProduct, setSelectedProduct] = useState<CatalogProductItem | null>(null);
   const { addToCart } = useCart();
@@ -80,13 +104,14 @@ function AppRoutes() {
   // Searching from another page returns the customer to the catalogue with the query applied.
   const searchFromAnyPage = (query: string) => {
     setSearchQuery(query);
-    if (location.pathname !== '/') navigate('/');
+    if (location.pathname !== '/catalog') navigate('/catalog');
   };
 
   return (
     <Routes>
       <Route element={<SiteLayout searchQuery={searchQuery} onSearchChange={searchFromAnyPage} />}>
-        <Route path="/" element={<CatalogRoute searchQuery={searchQuery} onSearchChange={setSearchQuery} />} />
+        <Route path="/" element={<HomeRoute />} />
+        <Route path="/catalog" element={<CatalogRoute searchQuery={searchQuery} onSearchChange={setSearchQuery} />} />
         {/* Guest checkout (US-4.x), sandbox payment (US-5.1), expiry (US-5.2), public status link (US-6.2) */}
         <Route path="/checkout" element={<CheckoutPage />} />
         <Route path="/order/:orderId/payment" element={<PaymentPage />} />

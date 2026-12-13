@@ -1,5 +1,5 @@
 import React, { useState, useRef } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { Search, ShoppingBag, Heart, User, X } from 'lucide-react';
 import { Logo } from '../common/Logo';
 import type { CatalogProductItem } from '../../types/catalog';
@@ -23,6 +23,7 @@ export const Header: React.FC<HeaderProps> = ({
 }) => {
   const { totalCount, setIsCartOpen } = useCart();
   const { user } = useAuth();
+  const { pathname } = useLocation();
   const cartItemCount = propCartItemCount !== undefined ? propCartItemCount : totalCount;
   const handleCartClick = onOpenCart || (() => setIsCartOpen(true));
 
@@ -30,7 +31,7 @@ export const Header: React.FC<HeaderProps> = ({
   const searchInputRef = useRef<HTMLInputElement>(null);
 
   const handleSearchIconClick = () => {
-    // If desktop, focus the main catalog search input on the page
+    // If on catalog, focus the main catalog search input on the page
     const catalogSearchInput = document.getElementById('catalog-search-input') as HTMLInputElement | null;
     if (catalogSearchInput) {
       catalogSearchInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -41,18 +42,25 @@ export const Header: React.FC<HeaderProps> = ({
     }
   };
 
+  const navLinkClass = (active: boolean) =>
+    active
+      ? 'text-[#F5B2E2] font-semibold border-b-2 border-[#F5B2E2] pb-0.5 transition-colors'
+      : 'text-white/80 hover:text-[#F5B2E2] transition-colors font-medium';
+
   return (
     <header className="w-full bg-[#1E0B1A] border-b border-[#36132F] sticky top-0 z-40 transition-all">
       <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 h-20 flex items-center justify-between gap-4 sm:gap-8">
         {/* Left: Logo */}
-        <Logo />
+        <Link to="/" aria-label="Fiore — На головну">
+          <Logo />
+        </Link>
 
-        {/* Center: Navigation matching Figma */}
+        {/* Center: Navigation */}
         <nav className="hidden md:flex items-center gap-8 text-[15px] font-sans tracking-wide">
-          <Link
-            to="/"
-            className="text-[#F5B2E2] font-semibold border-b-2 border-[#F5B2E2] pb-0.5 transition-colors"
-          >
+          <Link to="/" className={navLinkClass(pathname === '/')}>
+            Головна
+          </Link>
+          <Link to="/catalog" className={navLinkClass(pathname === '/catalog')}>
             Каталог
           </Link>
           <a
@@ -63,7 +71,7 @@ export const Header: React.FC<HeaderProps> = ({
           </a>
           <Link
             to="/login"
-            className="text-white/80 hover:text-[#F5B2E2] transition-colors font-medium"
+            className={navLinkClass(pathname === '/login' || pathname === '/register' || pathname === '/forgot-password')}
           >
             Кабінет
           </Link>
@@ -71,7 +79,7 @@ export const Header: React.FC<HeaderProps> = ({
 
         {/* Right: Actions */}
         <div className="flex items-center gap-4 sm:gap-6 text-white">
-          {/* Search Icon button (focuses catalog search or opens mobile bar) */}
+          {/* Search Icon button (focuses catalog search or opens bar) */}
           <button
             type="button"
             onClick={handleSearchIconClick}
@@ -108,10 +116,10 @@ export const Header: React.FC<HeaderProps> = ({
 
           {/* Staff Login / Admin Entry */}
           <Link
-            to={user ? "/admin" : "/admin/login"}
-            aria-label={user ? `Панель персоналу (${STAFF_ROLE_LABELS[user.role]})` : "Вхід до адмін-панелі"}
+            to={user ? '/admin' : '/admin/login'}
+            aria-label={user ? `Панель персоналу (${STAFF_ROLE_LABELS[user.role]})` : 'Вхід до адмін-панелі'}
             className="p-1 hover:text-[#F5B2E2] transition-transform active:scale-95 relative"
-            title={user ? `Авторизовано як ${user.email} (${STAFF_ROLE_LABELS[user.role]})` : "Вхід до адмін-панелі"}
+            title={user ? `Авторизовано як ${user.email} (${STAFF_ROLE_LABELS[user.role]})` : 'Вхід до адмін-панелі'}
           >
             <User className="w-5 h-5 sm:w-6 sm:h-6" strokeWidth={1.8} />
             {user && (
@@ -121,25 +129,56 @@ export const Header: React.FC<HeaderProps> = ({
         </div>
       </div>
 
-      {/* Mobile Expandable Search Bar (when toggled on mobile) */}
+      {/* Mobile Compact Navigation Bar */}
+      <nav
+        aria-label="Мобільна навігація"
+        className="md:hidden flex items-center justify-center gap-6 px-4 py-2 border-t border-[#36132F]/70 text-xs font-sans tracking-wide"
+      >
+        <Link to="/" className={navLinkClass(pathname === '/')}>
+          Головна
+        </Link>
+        <Link to="/catalog" className={navLinkClass(pathname === '/catalog')}>
+          Каталог
+        </Link>
+        <a href="#footer" className="text-white/80 hover:text-[#F5B2E2] transition-colors font-medium">
+          Контакти
+        </a>
+        <Link
+          to="/login"
+          className={navLinkClass(pathname === '/login' || pathname === '/register' || pathname === '/forgot-password')}
+        >
+          Кабінет
+        </Link>
+      </nav>
+
+      {/* Expandable Search Bar (when toggled outside Catalog) */}
       {isSearchExpanded && (
-        <div className="md:hidden px-4 pb-4 pt-1 bg-[#1E0B1A] border-t border-[#36132F] animate-fade-in">
-          <div className="relative flex items-center bg-[#FFD7F1] rounded-full overflow-hidden shadow-sm">
+        <div className="px-4 pb-4 pt-2 bg-[#1E0B1A] border-t border-[#36132F] animate-fade-in">
+          <form
+            onSubmit={e => {
+              e.preventDefault();
+              onSearchChange(searchQuery);
+              setIsSearchExpanded(false);
+            }}
+            className="max-w-md mx-auto relative flex items-center bg-[#FFD7F1] rounded-full overflow-hidden shadow-sm"
+          >
             <input
               ref={searchInputRef}
               type="text"
               value={searchQuery}
               onChange={e => onSearchChange(e.target.value)}
-              placeholder="Пошук квітів..."
-              className="w-full bg-transparent pl-4 pr-16 py-2 text-[#1E0B1A] text-sm focus:outline-none"
+              placeholder="Пошук квітів та букетів..."
+              className="w-full bg-transparent pl-4 pr-10 py-2 text-[#1E0B1A] placeholder-[#1E0B1A]/60 text-sm focus:outline-none"
             />
             <button
+              type="button"
               onClick={() => setIsSearchExpanded(false)}
+              aria-label="Закрити пошук"
               className="absolute right-3 text-[#1E0B1A]/70 hover:text-[#1E0B1A]"
             >
               <X className="w-4 h-4" />
             </button>
-          </div>
+          </form>
         </div>
       )}
     </header>
