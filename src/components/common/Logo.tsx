@@ -1,4 +1,5 @@
 import React from 'react';
+import logoUrl from '../../assets/logo.svg';
 
 interface LogoProps {
   className?: string;
@@ -11,7 +12,7 @@ export const Logo: React.FC<LogoProps> = ({ className = '', size = 'md' }) => {
   return (
     <div className={`inline-flex items-center gap-3 cursor-pointer select-none group ${className}`}>
       {/* Stylized Butterfly matching Figma */}
-      <img src ="..\src\assets\logo.svg" alt="Fiore Logo" className={`w-10 h-10 ${isLarge ? 'md:w-12 md:h-12' : ''}`} />
+      <img src={logoUrl} alt="Fiore Logo" className={`w-10 h-10 ${isLarge ? 'md:w-12 md:h-12' : ''}`} />
 
       {/* Typography: Fiore */}
       <span
