@@ -53,10 +53,6 @@ export const AdminLoginPage: React.FC = () => {
 
           {/* Title & Badge */}
           <div className="text-center mb-8">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#391533] border border-[#5A2251] text-[#F5B2E2] text-xs font-semibold uppercase tracking-wider mb-3">
-              <ShieldCheck className="w-3.5 h-3.5" />
-              <span>Службовий вхід</span>
-            </div>
             <h1 className="font-serif text-2xl sm:text-3xl font-medium text-white tracking-wide">
               Вхід до адмін-панелі
             </h1>

@@ -99,11 +99,6 @@ export const HomePage: React.FC<HomePageProps> = ({ onAddToCart, onSelectProduct
         <div className="relative mx-auto grid max-w-[1440px] grid-cols-1 items-center gap-10 px-4 py-12 sm:px-8 sm:py-16 lg:grid-cols-12 lg:gap-12 lg:px-12 lg:py-20">
           {/* Left Copy */}
           <div className="space-y-6 lg:col-span-7">
-            <div className="inline-flex items-center gap-2 rounded-full border border-[#522149] bg-[#2B1127]/80 px-3.5 py-1.5 text-xs font-medium tracking-wider text-[#FFD7F1]">
-              <Sparkles className="h-3.5 w-3.5 text-[#F5B2E2]" />
-              <span>Авторська флористика у Чернівцях</span>
-            </div>
-
             <h1 className="font-serif text-4xl font-medium leading-[1.12] tracking-wide text-white sm:text-5xl lg:text-6xl">
               Мистецтво квітів <br className="hidden sm:inline" />
               <span className="font-script text-5xl font-normal text-[#F5B2E2] sm:text-6xl lg:text-7xl">
@@ -196,9 +191,6 @@ export const HomePage: React.FC<HomePageProps> = ({ onAddToCart, onSelectProduct
       <section id="occasions" className="mx-auto max-w-[1440px] px-4 py-12 sm:px-8 sm:py-16 lg:px-12">
         <div className="mb-8 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-widest text-[#F5B2E2]">
-              Колекції за настроєм
-            </p>
             <h2 className="mt-1 font-serif text-2xl font-medium text-white sm:text-3xl">
               Оберіть букет до приводу
             </h2>
@@ -251,9 +243,6 @@ export const HomePage: React.FC<HomePageProps> = ({ onAddToCart, onSelectProduct
         <div className="mx-auto max-w-[1440px] px-4 py-12 sm:px-8 sm:py-16 lg:px-12">
           <div className="mb-8 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-widest text-[#F5B2E2]">
-                Вітрина бутика
-              </p>
               <h2 className="mt-1 font-serif text-2xl font-medium text-white sm:text-3xl">
                 Нові надходження
               </h2>
@@ -295,9 +284,6 @@ export const HomePage: React.FC<HomePageProps> = ({ onAddToCart, onSelectProduct
       {/* Why Fiore */}
       <section className="mx-auto max-w-[1440px] px-4 py-12 sm:px-8 sm:py-16 lg:px-12">
         <div className="mb-8 text-center">
-          <p className="text-xs font-semibold uppercase tracking-widest text-[#F5B2E2]">
-            Стандарти Fiore
-          </p>
           <h2 className="mt-1 font-serif text-2xl font-medium text-white sm:text-3xl">
             Турбота у кожній деталі
           </h2>
