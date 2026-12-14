@@ -1,6 +1,6 @@
 import React, { useState, useRef } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Search, ShoppingBag, Heart, User, X } from 'lucide-react';
+import { Search, ShoppingBag, User, X } from 'lucide-react';
 import { Logo } from '../common/Logo';
 import type { CatalogProductItem } from '../../types/catalog';
 import { useCart } from '../../hooks/useCart';
@@ -103,15 +103,6 @@ export const Header: React.FC<HeaderProps> = ({
                 {cartItemCount > 99 ? '99+' : cartItemCount}
               </span>
             )}
-          </button>
-
-          {/* Wishlist Icon */}
-          <button
-            type="button"
-            aria-label="Улюблене"
-            className="p-1 hover:text-[#F5B2E2] transition-transform active:scale-95 hidden sm:block"
-          >
-            <Heart className="w-5 h-5 sm:w-6 sm:h-6" strokeWidth={1.8} />
           </button>
 
           {/* Staff Login / Admin Entry */}
