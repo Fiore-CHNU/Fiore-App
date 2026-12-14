@@ -1,5 +1,5 @@
 import React, { useId, useState } from 'react';
-import { AlertCircle, Eye, EyeOff, Heart, Mail, Sparkles } from 'lucide-react';
+import { AlertCircle, Eye, EyeOff, Mail, Sparkles } from 'lucide-react';
 import { inputClassName } from './formStyles';
 
 export const CARD_LIMIT = 250;
@@ -207,32 +207,77 @@ export const GreetingCardSection: React.FC<GreetingCardSectionProps> = ({
               </span>
             </div>
 
-            {/* Visual card mockup */}
+            {/* Visual card mockup matching printGreetingCard.ts (15×10 cm / A6 light cardstock) */}
             {showPreview && (
-              <div className="relative overflow-hidden rounded-xl border border-[#F5B2E2]/30 bg-gradient-to-br from-[#2B1127] via-[#1E0B1A] to-[#120510] p-6 shadow-xl transition-all">
-                <div className="absolute right-3 top-3 opacity-15 text-[#F5B2E2]">
-                  <Heart className="h-16 w-16 stroke-1" />
-                </div>
+              <div className="mx-auto w-full max-w-[460px] rounded-md border border-dashed border-[#d5b4c8]/70 bg-gradient-to-br from-[#fffdfb] via-[#fdf5fa] to-[#f9ebf4] p-2.5 sm:p-3.5 text-[#260e21] shadow-2xl transition-all">
+                <div className="border border-[#6c335e] p-1">
+                  <div className="relative flex min-h-[230px] sm:min-h-[260px] flex-col items-center justify-between border border-[#d8a9c7] px-5 py-4 sm:px-7 sm:py-5 text-center">
+                    {/* Decorative corner flourishes */}
+                    <svg className="pointer-events-none absolute top-1 left-1 h-4 w-4 text-[#9e5c8a]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.2" aria-hidden="true">
+                      <path d="M2 15V4a2 2 0 0 1 2-2h11" />
+                      <circle cx="5.5" cy="5.5" r="1.3" fill="currentColor" />
+                    </svg>
+                    <svg className="pointer-events-none absolute top-1 right-1 h-4 w-4 -scale-x-100 text-[#9e5c8a]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.2" aria-hidden="true">
+                      <path d="M2 15V4a2 2 0 0 1 2-2h11" />
+                      <circle cx="5.5" cy="5.5" r="1.3" fill="currentColor" />
+                    </svg>
+                    <svg className="pointer-events-none absolute bottom-1 left-1 h-4 w-4 -scale-y-100 text-[#9e5c8a]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.2" aria-hidden="true">
+                      <path d="M2 15V4a2 2 0 0 1 2-2h11" />
+                      <circle cx="5.5" cy="5.5" r="1.3" fill="currentColor" />
+                    </svg>
+                    <svg className="pointer-events-none absolute bottom-1 right-1 h-4 w-4 -scale-100 text-[#9e5c8a]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.2" aria-hidden="true">
+                      <path d="M2 15V4a2 2 0 0 1 2-2h11" />
+                      <circle cx="5.5" cy="5.5" r="1.3" fill="currentColor" />
+                    </svg>
 
-                <div className="relative z-10 flex flex-col items-center text-center">
-                  <span className="font-serif text-sm tracking-widest uppercase text-[#F5B2E2]/80">
-                    Fiore Atelier
-                  </span>
-                  <div className="my-2 h-[1px] w-12 bg-[#F5B2E2]/40" />
-
-                  <p className="my-4 max-w-md font-serif text-base italic leading-relaxed text-[#FFD7F1] sm:text-lg">
-                    {cardMessage.trim() ? (
-                      `«${cardMessage.trim()}»`
-                    ) : (
-                      <span className="text-white/30 italic">
-                        (Тут буде надруковано ваш текст привітання)
+                    {/* Header: Butterfly + Fiore Atelier */}
+                    <div className="flex flex-col items-center gap-1">
+                      <svg className="h-6 w-6" viewBox="0 0 100 100" fill="none" aria-hidden="true">
+                        <path d="M 48 46 C 42 22 18 16 10 32 C 4 44 22 58 48 50 Z" fill="#8b4277" opacity="0.9" />
+                        <path d="M 47 52 C 40 60 22 66 18 78 C 14 90 32 94 48 64 Z" fill="#c478ac" opacity="0.85" />
+                        <path d="M 52 46 C 58 22 82 16 90 32 C 96 44 78 58 52 50 Z" fill="#8b4277" opacity="0.9" />
+                        <path d="M 53 52 C 60 60 78 66 82 78 C 86 90 68 94 52 64 Z" fill="#c478ac" opacity="0.85" />
+                        <path d="M 50 38 Q 46 26 42 22 M 50 38 Q 54 26 58 22" stroke="#6c335e" strokeWidth="2.5" strokeLinecap="round" />
+                        <ellipse cx="50" cy="52" rx="2.5" ry="12" fill="#4e1e45" />
+                      </svg>
+                      <span className="font-serif text-[10px] font-semibold uppercase tracking-[0.26em] text-[#6c335e]">
+                        Fiore Atelier
                       </span>
-                    )}
-                  </p>
+                      <div className="h-px w-20 bg-gradient-to-r from-transparent via-[#a86493] to-transparent" />
+                    </div>
 
-                  <span className="text-[10px] tracking-wider uppercase text-white/40 font-mono">
-                    ✦ Ручна робота • З любов’ю ✦
-                  </span>
+                    {/* Message Body */}
+                    <div className="my-3 flex flex-1 items-center justify-center px-1">
+                      <p
+                        className={`font-serif italic leading-relaxed text-[#2b1025] whitespace-pre-wrap break-words ${
+                          charCount <= 40
+                            ? 'text-lg sm:text-xl'
+                            : charCount <= 120
+                            ? 'text-base sm:text-lg'
+                            : 'text-sm sm:text-[15px]'
+                        }`}
+                      >
+                        {cardMessage.trim() ? (
+                          `«${cardMessage.trim()}»`
+                        ) : (
+                          <span className="text-[#6c335e]/45">
+                            (Тут буде надруковано ваш текст привітання)
+                          </span>
+                        )}
+                      </p>
+                    </div>
+
+                    {/* Footer: Script signature */}
+                    <div className="flex flex-col items-center gap-0.5">
+                      <div className="mb-0.5 h-px w-20 bg-gradient-to-r from-transparent via-[#a86493] to-transparent" />
+                      <span className="font-script text-xl sm:text-2xl leading-none text-[#4e1e45]">
+                        Fiore
+                      </span>
+                      <span className="font-serif text-[8px] uppercase tracking-[0.22em] text-[#8b4c77]">
+                        З теплом та ніжністю
+                      </span>
+                    </div>
+                  </div>
                 </div>
               </div>
             )}
