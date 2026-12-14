@@ -258,7 +258,7 @@ export const GreetingCardSection: React.FC<GreetingCardSectionProps> = ({
                         }`}
                       >
                         {cardMessage.trim() ? (
-                          cardMessage.trim()
+                          `«${cardMessage.trim()}»`
                         ) : (
                           <span className="text-[#6c335e]/45">
                             (Тут буде надруковано ваш текст привітання)
